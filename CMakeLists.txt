@@ -629,6 +629,10 @@ if(PNG_SHARED)
   target_include_directories(png_shared SYSTEM
                              INTERFACE $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/libpng${PNGLIB_ABI_VERSION}>)
   target_link_libraries(png_shared PUBLIC ZLIB::ZLIB ${M_LIBRARY})
+
+  if(WASI)
+    target_link_libraries(png_shared PUBLIC setjmp)
+  endif()
 endif()
 
 if(PNG_STATIC)
@@ -645,6 +649,10 @@ if(PNG_STATIC)
   target_include_directories(png_static SYSTEM
                              INTERFACE $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/libpng${PNGLIB_ABI_VERSION}>)
   target_link_libraries(png_static PUBLIC ZLIB::ZLIB ${M_LIBRARY})
+
+  if(WASI)
+    target_link_libraries(png_static PUBLIC setjmp)
+  endif()
 endif()
 
 if(PNG_FRAMEWORK AND NOT APPLE)
@@ -950,6 +958,9 @@ if(NOT WIN32 OR CYGWIN OR MINGW)
   set(libdir      ${CMAKE_INSTALL_FULL_LIBDIR})
   set(includedir  ${CMAKE_INSTALL_FULL_INCLUDEDIR})
   set(LIBS        "-lz -lm")
+  if(WASI)
+    set(LIBS "${LIBS} -lsetjmp")
+  endif()
   configure_file(${CMAKE_CURRENT_SOURCE_DIR}/libpng.pc.in
                  ${CMAKE_CURRENT_BINARY_DIR}/libpng${PNGLIB_ABI_VERSION}.pc
                  @ONLY)
